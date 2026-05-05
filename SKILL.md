@@ -51,9 +51,12 @@ Use multiple agents only when the user explicitly approves parallel sending. Pre
 - The coordinator must reserve all parallel batches serially before delegation, for example:
   - `reserve --ledger send_ledger.csv --limit 50 --output-json batch-001.json`
   - `reserve --ledger send_ledger.csv --limit 50 --output-json batch-002.json`
+- Give every worker read-only context for the canonical ledger, assignments, and summary so they can look up their rows, confirm codes, and understand checkpoint state.
 - Assign each worker one disjoint batch JSON file. Workers must not reserve rows, edit the canonical ledger, or reuse another worker's batch.
+- Instruct each worker to cross-check every payload against the ledger before sending: `send_order`, `email`, and `coupon_code` must match, and the ledger row must be `attempting`.
 - Each worker sends only the payloads in its batch and returns a result table with `send_order`, `email`, `coupon_code`, `gmail_result`, and any error.
 - The coordinator updates the canonical ledger with `mark-sent` after reviewing worker results.
+- Workers can report interim progress, but the canonical checkpoint is only the coordinator-updated ledger.
 - If a worker fails partway through, leave unsent or unknown rows as `attempting` and inspect Gmail Sent before retrying. Do not turn `attempting` rows back to `pending` unless the coordinator verifies no Gmail message was sent.
 - After all workers return, run a final checkpoint: all expected rows are `sent`, no `pending` remains, no unexpected `attempting` remains, and sent email/coupon pairs are unique.
 
