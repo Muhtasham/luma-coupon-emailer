@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+outputs/
+*ledger*.csv
+*assignments*.csv
+*guests*.csv
+api.csv
+*.log

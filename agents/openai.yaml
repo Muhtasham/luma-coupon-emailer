@@ -1,0 +1,4 @@
+interface:
+  display_name: "Luma Coupon Emailer"
+  short_description: "Safe Luma coupon email sends"
+  default_prompt: "Use $luma-coupon-emailer to prepare approved Luma guests, coupon assignments, and a resend-safe Gmail send ledger."
